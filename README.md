@@ -5,7 +5,7 @@ browser. [Xedge](https://realtimelogic.com/products/xedge/) for
 ThreadX brings web interfaces, network services, and on-device
 application development to the **NXP MIMXRT1020-EVK**. Compile and
 install the firmware, then create and update Lua applications without
-rebuilding it for every change.  Keep hardware drivers and
+rebuilding it for every change. Keep hardware drivers and
 time-sensitive work in C.
 
 The project combines the Barracuda App Server (BAS) and Xedge with **ThreadX,
@@ -94,7 +94,7 @@ python tools/setup_ide.py
 Wait for setup to finish successfully before importing. It downloads and
 verifies the SDK and RTOS sources into `.deps`, generates the embedded
 Lua/web resources and prepares the board files. The initial download includes
-a legacy NXP examples archive of about 1.6 GB; subsequent runs reuse the cache.
+an NXP examples archive of about 1.6 GB; subsequent runs reuse the cache.
 
 `BAS/` contains the amalgamated runtime and matching ports; `BAS-Resources/`
 contains the Lua and web sources. Keep their recorded revisions. Setup refuses
@@ -130,10 +130,8 @@ Right-click **Xedge_RT1020**, select **Build Configurations > Set Active >
 Debug**, then **Build Project**. Debug is the supplied default configuration.
 It uses **`-Og -g3`**, with assertions enabled, for source-level debugging.
 
-The build console should end with **Build Finished. 0 errors**. The supplied
-toolchain reports four newlib syscall warnings and one RWX segment warning.
-Review other diagnostics before programming; a failed build can leave a
-previous binary in the output directory.
+Confirm that the build succeeds before programming. Review compiler and linker
+diagnostics; a failed build can leave a previous binary in the output directory.
 
 The project's `Debug` directory contains:
 
@@ -142,7 +140,6 @@ The project's `Debug` directory contains:
 | `xedge.elf` | Firmware with symbols for programming and source debugging. Select this file in the IDE. |
 | `xedge.bin` | Raw firmware image for command-line programming. |
 | `xedge.map` | Linker memory and symbol report. |
-| `linker.log` | Unmodified linker diagnostics. |
 
 Use **Project > Clean** followed by **Build Project** when you need a full
 rebuild. If you delete the entire `Debug` directory outside the IDE, rerun
@@ -234,20 +231,9 @@ the IDE discovers your probe locally.
 
 ### 6. Open Xedge
 
-After Resume, watch the serial terminal for these markers. The IP address and
-timestamps depend on your network; the order of time messages can vary.
-
-```text
-FILEX_READY physical=4194304 bytes, LevelX wear leveling
-Waiting for Ethernet and DHCP...
-XEDGE_IPV4=<address assigned by your router>
-XEDGE_THREADX_READY heap=25165824 async=1 udp=1 IPv6=1 FileX=1
-SNTP UTC=<Unix time>
-SNTP_EVENT UTC=<Unix time>
-```
-
-Open **`http://ADDRESS/rtl/`**, replacing `ADDRESS` with `XEDGE_IPV4`. Keep the
-processor running: a breakpoint pauses the network stack as well as your C
+After Resume, find `XEDGE_IPV4` in the serial terminal for the address assigned
+by your router. Open **`http://ADDRESS/rtl/`**, replacing `ADDRESS` with that
+address. Keep the processor running: a breakpoint pauses the network stack as well as your C
 code. The browser and the board must be on a network that permits access
 between them.
 
@@ -372,8 +358,7 @@ for registration and asynchronous callback patterns.
 When adapting the project to another board, preserve IPv4/IPv6 clients and
 servers, blocking and asynchronous sockets, cosockets, TLS, WebSockets, UDP,
 and DNS/mDNS. The stack and Ethernet driver must handle chained NetX packets, partial writes,
-timeouts and cancellation. Serving the editor alone does not establish full
-socket compatibility. Configure access control before exposing the device
+timeouts and cancellation. Configure access control before exposing the device
 beyond your evaluation network.
 
 ## Troubleshooting
@@ -385,7 +370,7 @@ beyond your evaluation network.
 | Submodule revision or SDK file differs | Inspect and preserve your edits. Do not force-reset dependencies to bypass the check. |
 | Project already exists in the workspace | Use the existing imported project if its location is this checkout, or choose a new workspace. |
 | No debug probe, or a probe is busy | Check power and the J23 data cable; end other IDE/pyOCD debug sessions. A serial port alone does not prove the processor is powered. |
-| `StubMonSemihost`, or GDB cannot connect to `localhost` | Use the supplied Debug launch and installed RT1020 device support. Retain the LinkServer console error. These messages alone do not establish a firmware crash or a problem with the checkout drive. |
+| `StubMonSemihost`, or GDB cannot connect to `localhost` | Use the supplied Debug launch and installed RT1020 device support. Inspect the LinkServer console for the connection error. |
 | Debugger stops in startup or fails before `main` | Verify Debug ELF, RT1020 flash driver and SYSRESETREQ settings. Retain the LinkServer Console error instead of using mass erase as a first remedy. |
 | `Ef(34): Timed-out initializing flash` | Check **Properties > C/C++ Build > MCU settings**, then the `BOARD_FLASH` region's flash-driver selection. Use `MIMXRT1020-EVK_IS25LP064.cfx`. A global launch override does not replace this per-region setting. |
 | `Source not found` at `main` | Use the supplied Debug launch with its source-path initialization commands and project working directory. |
