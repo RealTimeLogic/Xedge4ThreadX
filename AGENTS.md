@@ -178,7 +178,7 @@ git submodule update --init --recursive
   about 1.6 GB; retain `.deps` for reuse.
 - No private BAS SDK, copied source snapshot, pre-generated resource payload
   or delivery ZIP is required. Builds generate resource C from BAS-Resources,
-  including OPC UA and native softTPM, into ignored build output. Resource ZIP
+  including minimal OPC UA and native softTPM, into ignored build output. Resource ZIP
   data is an intermediate runtime format, not a separately supplied dependency.
 
 SDK downloads and the IDE installer are separate. Do not replace the locked
@@ -323,6 +323,13 @@ Keep these enabled in the RT1020 profile: IPv4/IPv6, socket write events,
 blocking/asynchronous Lua sockets and cosockets, UDP, native NetX mDNS,
 SharkSSL/embedded CA/native softTPM, OPC UA, time synchronization and FileX.
 No PSA backend or additional-board support is implied.
+
+Keep `BA_ENABLE_LUA_OPCUA=3` in the native configuration and resource builder.
+The builder checks the exact `opcua-min.txt` file set and the image audit
+requires the minimal selector. Stage the shared OPC UA and Lua packaging
+helpers with `Xedge.cmd`; changing a helper or minifier must regenerate the
+resources. Lua minification defaults to enabled; `BAS_MINIFY_LUA=no` retains
+original Lua for debugging. The profile retains portable C crypto.
 
 The shared headers derive IPv6 from NetX. Socket write events require
 `NX_ENABLE_EXTENDED_NOTIFY_SUPPORT` and

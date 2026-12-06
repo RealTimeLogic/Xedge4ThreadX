@@ -281,7 +281,11 @@ UDP, OPC UA, native mDNS, softTPM, and FileX storage.
 
 Rebuild the firmware after changing native settings. The built-in Lua resources
 must match the C features; [tools/resources.py](tools/resources.py) selects
-OPC UA and native softTPM for this profile. Ordinary Lua application changes
+minimal OPC UA and native softTPM for this profile. Native and Lua resources
+both select profile 3: discovery, secure sessions, browsing, reads, and writes;
+subscriptions and methods require a full-profile build. Lua is minified by
+default; set `BAS_MINIFY_LUA=no` before building for source-level debugging.
+The native SharkSSL build retains portable C crypto. Ordinary Lua application changes
 can be saved directly through the browser.
 
 ## Automatic Certificate Management

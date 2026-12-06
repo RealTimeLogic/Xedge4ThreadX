@@ -60,8 +60,13 @@ add_custom_command(OUTPUT "${RESOURCE_DIR}/XedgeZip.c"
   DEPENDS ${RESOURCE_INPUTS} "${PUBLIC_ROOT}/tools/resources.py"
     "${PUBLIC_ROOT}/tools/sources.py" "${BOARD_SOURCE_DIR}/config/BaConfigOpts.h"
     "${PUBLIC_ROOT}/BAS-Resources/build/Xedge.cmd"
+    "${PUBLIC_ROOT}/BAS-Resources/build/copy-opcua.cmd"
+    "${PUBLIC_ROOT}/BAS-Resources/build/opcua-min.txt"
+    "${PUBLIC_ROOT}/BAS-Resources/build/resource-zip.cmd"
+    "${PUBLIC_ROOT}/BAS-Resources/build/luapack.lua"
     "${PUBLIC_ROOT}/BAS-Resources/tools/windows/zip.exe"
     "${PUBLIC_ROOT}/BAS-Resources/tools/windows/bin2c.exe"
+    "${PUBLIC_ROOT}/BAS-Resources/tools/windows/xlua.exe"
   VERBATIM)
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${BOARD_SOURCE_DIR}/adaptations/prepare.py"
   "${DEPS}" "${CMAKE_CURRENT_BINARY_DIR}/generated" COMMAND_ERROR_IS_FATAL ANY)

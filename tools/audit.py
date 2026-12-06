@@ -132,11 +132,12 @@ args = command_args(core["command"])
 macros = config_macros(core["command"], build)
 assert "NDEBUG" not in macros, "Assertions disabled"
 features = ["BA_ENABLE_IPV6", "BA_HAVE_SOCKET_WRITE_EVENTS", "BA_ENABLE_UDP",
-    "BA_ENABLE_MDNS", "BA_ENABLE_MDNS_LUA", "BA_ENABLE_SHARKSSL", "BA_ENABLE_EMBEDDED_CA", "BA_ENABLE_TPM", "BA_ENABLE_LUA_OPCUA",
+    "BA_ENABLE_MDNS", "BA_ENABLE_MDNS_LUA", "BA_ENABLE_SHARKSSL", "BA_ENABLE_EMBEDDED_CA", "BA_ENABLE_TPM",
     "BA_ENABLE_LUA_DEBUGGER", "BA_ENABLE_UBJSON", "BA_ENABLE_WEBDAV", "BA_ENABLE_REVERSE_CONNECTION",
     "BA_ENABLE_REVERSE_PROXY"]
 for name in features:
     assert macros.get(name) == "1", f"Feature not enabled: {name}"
+assert macros.get("BA_ENABLE_LUA_OPCUA") == "3", "OPC UA must use the minimal native model"
 # Host defaults belong to XedgeConfig.h, which BAS.c does not include.
 host = next(c for c in commands if c["file"].endswith("/BAS/examples/xedge/src/xedge.c"))
 host_macros = config_macros(host["command"], build)
@@ -151,7 +152,7 @@ resource_dir = build / 'resources'
 with zipfile.ZipFile(resource_dir / "Xedge.zip") as archive:
     assert archive.testzip() is None
     entries = archive.namelist()
-    for name in [".config", ".lua/tpm.lua", ".lua/opcua/init.lua", ".lua/mqttc.lua", ".lua/smqbroker.lua"]:
+    for name in [".config", ".lua/tpm.lua", ".lua/opcua/api.lua", ".lua/mqttc.lua", ".lua/smqbroker.lua"]:
         assert name in entries, name
 inputs = {pathlib.Path(c["file"]).resolve() for c in commands}
 assert (here / "boards/rt1020-evk/adaptations/enet_tx.inc").read_text() in (generated / "nx_driver_imxrt.c").read_text(), "Stale ENET adaptation"
@@ -187,6 +188,7 @@ assert sum(c["file"].endswith("/BAS/src/BAS.c") for c in commands) == 1
 assert not any(c["file"].endswith("/BWS.c") for c in commands)
 submodules = inspect(require_clean=True)
 resources = json.loads((resource_dir / "resources.json").read_text())
+assert resources['opcua_profile'] == 'min' and resources['opcua_selector'] == 3
 assert resources['submodules'] == submodules, 'Resources were built from different submodules'
 for name, expected in resources["files"].items():
     assert hashlib.sha256((resource_dir / name).read_bytes()).hexdigest() == expected, name
@@ -216,6 +218,7 @@ report = dict(status="build-reviewed-hardware-pending", bytes=len(binary),
     tls={k:v for k,v in macros.items() if "TLS_1_" in k},
     ram_symbols={k:hex(v) for k,v in symbols.items() if k in ["customLUT", "mflash_drv_init", "mflash_drv_sector_erase", "mflash_drv_page_program", "FLEXSPI_TransferBlocking"]})
 report["features"]["BA_ENABLE_SHARKTRUST"] = host_macros["BA_ENABLE_SHARKTRUST"]
+report["features"]["BA_ENABLE_LUA_OPCUA"] = macros["BA_ENABLE_LUA_OPCUA"]
 report["submodules"] = submodules
 report["resource_sha256"] = resources['files']
 report["distribution_only"] = True
